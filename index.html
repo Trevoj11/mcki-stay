@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Template Mail</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0B6E69">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Template Mail">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#F3F5F8;--surface:#FFFFFF;--ink:#16202C;--muted:#5B6877;--line:#D9DFE7;
+  --accent:#0B6E69;--accent-ink:#FFFFFF;--chip:#E3F1EF;--send:#C5221F;--send-ink:#FFFFFF;
+  --focus:#2A6FDB;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0F151C;--surface:#18212B;--ink:#E8EDF3;--muted:#98A5B4;--line:#2B3744;--accent:#4FC1B8;--accent-ink:#06211F;--chip:#183530;--send:#F0625E;--send-ink:#2A0907;--focus:#7FA9F5}
+}
+:root[data-theme="dark"]{--bg:#0F151C;--surface:#18212B;--ink:#E8EDF3;--muted:#98A5B4;--line:#2B3744;--accent:#4FC1B8;--accent-ink:#06211F;--chip:#183530;--send:#F0625E;--send-ink:#2A0907;--focus:#7FA9F5}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:20px 16px 40px}
+h1{font-size:26px;line-height:1.15;margin:8px 0 4px;letter-spacing:-.02em}
+h2{font-size:20px;margin:0}
+.sub{color:var(--muted);margin:0 0 20px}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.list{display:grid;gap:10px}
+.tpl{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer}
+.tpl b{display:block;font-weight:700}
+.tpl span{color:var(--muted);font-size:14px}
+.tpl em{display:inline-block;font-style:normal;font-size:13px;background:var(--chip);color:var(--accent);border-radius:99px;padding:1px 10px;margin-top:8px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.back{background:none;border:0;color:var(--accent);font-weight:700;padding:8px 8px 8px 0;cursor:pointer}
+label{display:block;font-size:14px;font-weight:500;margin:14px 0 4px}
+input,textarea,select{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.sec{margin-top:26px}
+.preview{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:8px}
+.preview .subj{font-weight:700;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.preview .body{white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{background:var(--chip);color:var(--accent);border-radius:4px;padding:0 4px}
+.bar{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:18px}
+.btn{border-radius:12px;padding:13px;font-weight:700;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+.btn.send{background:var(--send);color:var(--send-ink);border-color:transparent}
+.note{color:var(--muted);font-size:13px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--accent);border-radius:99px;padding:6px 12px;font-size:14px;cursor:pointer}
+.add{width:100%;margin-top:14px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.err{color:var(--send);font-size:14px;min-height:1.4em;margin:8px 0 0}
+textarea{resize:vertical;line-height:1.45}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dates small{display:block;color:var(--muted);font-size:13px;margin-bottom:2px}
+input[type=date]{display:block;min-width:0;min-height:46px;text-align:left;-webkit-appearance:none;appearance:none}
+.recip{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.recip[open]{padding-bottom:12px}
+.recip summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 0;font-weight:500}
+.recip summary::-webkit-details-marker{display:none}
+.recip summary::after{content:"";margin-left:auto;flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+.recip[open] summary::after{transform:rotate(-135deg)}
+.recip label:first-of-type{margin-top:4px}
+.rs{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.muted{color:var(--muted);font-weight:400}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<main class="app">
+  <section id="home">
+    <h1>Templates</h1>
+    <p class="sub">Pick one, fill in the blanks, send from Gmail.</p>
+    <div class="list" id="list"></div>
+    <button class="btn primary add" id="new">+ New template</button>
+    <button class="btn add" id="optsbtn">Dropdown choices</button>
+  </section>
+
+  <section id="fill" hidden>
+    <div class="top"><button class="back" id="back">‹ Templates</button><button class="back" id="edit" style="margin-left:auto">Edit template</button></div>
+    <h2 id="tname"></h2>
+    <details class="recip" id="recip">
+      <summary><span class="rs" id="rsum"></span></summary>
+      <label for="to">To</label>
+      <input id="to" type="email" inputmode="email" multiple placeholder="guest@example.com" autocomplete="off">
+      <label for="cc">Cc</label>
+      <input id="cc" type="email" inputmode="email" multiple placeholder="cc@example.com" autocomplete="off">
+    </details>
+    <div id="fields"></div>
+    <div class="sec">
+      <h2>Preview</h2>
+      <div class="preview"><div class="subj" id="psubj"></div><div class="body" id="pbody"></div></div>
+    </div>
+    <div class="bar">
+      <button class="btn" id="copy">Copy text</button>
+      <button class="btn send" id="send">Open in Gmail</button>
+    </div>
+    <p class="note">Highlighted gaps are fields you haven’t filled in yet. Gmail opens with the message ready; you review it and tap send.</p>
+  </section>
+
+  <section id="editor" hidden>
+    <div class="top"><button class="back" id="ecancel">‹ Cancel</button></div>
+    <h2 id="etitle">New template</h2>
+    <label for="ename">Template name</label>
+    <input id="ename" placeholder="e.g. Late check-in reply" autocomplete="off">
+    <label for="eto">Default To <span class="muted">(optional)</span></label>
+    <input id="eto" type="email" inputmode="email" multiple placeholder="name@example.com" autocomplete="off">
+    <label for="ecc">Default Cc <span class="muted">(optional)</span></label>
+    <input id="ecc" type="email" inputmode="email" multiple placeholder="name@example.com, other@example.com" autocomplete="off">
+    <p class="note">Separate several addresses with commas. These fill in automatically when you open the template, and you can still change them before sending.</p>
+    <label for="esubj">Subject</label>
+    <input id="esubj" autocomplete="off">
+    <label for="ebody">Message</label>
+    <textarea id="ebody" rows="10"></textarea>
+    <p class="note">Put a field name in curly braces, like {guest_name}, to make it a blank you fill in later. Tap a field below to add it at your cursor.</p>
+    <div class="chips" id="chips"></div>
+    <p class="err" id="eerr" role="alert"></p>
+    <div class="bar"><button class="btn" id="edel">Delete</button><button class="btn primary" id="esave">Save template</button></div>
+  </section>
+
+  <section id="opts" hidden>
+    <h2>Dropdown choices</h2>
+    <p class="note">A field with choices shows as a dropdown when you fill in a template. Write one choice per line.</p>
+    <div id="olist"></div>
+    <label for="onew">Add a dropdown field</label>
+    <input id="onew" placeholder="Field name, e.g. parking" autocomplete="off">
+    <button class="btn add" id="oadd">Add field</button>
+    <p class="err" id="oerr" role="alert"></p>
+    <div class="bar"><button class="btn" id="ocancel">Cancel</button><button class="btn primary" id="osave">Save choices</button></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var TEMPLATES=[
+ {id:"confirm",name:"Booking confirmation",
+  subject:"Your stay, {stay_period}, is confirmed",
+  body:"Hi {guest_name},\n\nThanks for booking unit {unit}! Your stay is confirmed for {stay_period}.\n\nGuests:\n{guest_list}\n\nI’ll send check-in instructions the day before you arrive. If you have any questions in the meantime, just reply to this email.\n\nBest,\n{host_name}"},
+ {id:"checkin",name:"Check-in instructions",
+  subject:"Check-in details for {check_in}",
+  body:"Hi {guest_name},\n\nHere’s everything you need for your arrival on {check_in}.\n\nUnit: {unit}\nAddress: {address}\nDoor code: {door_code}\nWi-Fi network: {wifi_name}\nWi-Fi password: {wifi_password}\n\nCheck-in is from {check_in_time}. Message me if you’re running late.\n\nSee you soon,\n{host_name}"},
+ {id:"checkout",name:"Check-out reminder",
+  subject:"Check-out tomorrow at {check_out_time}",
+  body:"Hi {guest_name},\n\nA quick reminder that check-out is tomorrow at {check_out_time}. Before you leave, please turn off the lights and AC and leave the keys on the table.\n\nThanks for staying with us!\n{host_name}"}
+];
+var $=function(id){return document.getElementById(id)};
+var cur=null,vals={},editing=null,lastEl=null,armed=false,KEY="tm_templates";
+var OPTIONS={unit:["21O","22F"]};
+var dates={},MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function addDay(s){var a=s.split("-").map(Number),d=new Date(Date.UTC(a[0],a[1]-1,a[2]+1));return d.toISOString().slice(0,10)}
+function todayStr(){var d=new Date(),p=function(n){return (n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+function fmtRange(s,e){
+  if(!s||!e)return "";
+  var a=s.split("-").map(Number),b=e.split("-").map(Number);
+  if(a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2])return MON[a[1]-1]+" "+a[2]+", "+a[0];
+  if(a[0]===b[0]&&a[1]===b[1])return MON[a[1]-1]+" "+a[2]+" to "+b[2]+", "+a[0];
+  if(a[0]===b[0])return MON[a[1]-1]+" "+a[2]+" to "+MON[b[1]-1]+" "+b[2]+", "+a[0];
+  return MON[a[1]-1]+" "+a[2]+", "+a[0]+" to "+MON[b[1]-1]+" "+b[2]+", "+b[0];
+}
+try{var so=localStorage.getItem("tm_options");if(so){var po=JSON.parse(so);if(po&&typeof po==="object"&&!Array.isArray(po))OPTIONS=po}}catch(e){}
+function load(){try{var s=localStorage.getItem(KEY);if(s){var a=JSON.parse(s);if(Array.isArray(a))TEMPLATES=a}}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(TEMPLATES))}catch(e){}}
+load();
+
+function keys(t){var s=t.subject+" "+t.body,m,out=[],re=/\{(\w+)\}/g;
+  while((m=re.exec(s))){if(out.indexOf(m[1])<0)out.push(m[1])}return out}
+function label(k){var s=k.replace(/_/g," ");return s.charAt(0).toUpperCase()+s.slice(1)}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function fillText(s){return s.replace(/\{(\w+)\}/g,function(_,k){return vals[k]?vals[k]:"{"+k+"}"})}
+function fillHtml(s){return esc(s).replace(/\{(\w+)\}/g,function(_,k){return vals[k]?esc(vals[k]):'<span class="gap">'+label(k).toLowerCase()+'</span>'})}
+
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");setTimeout(function(){t.classList.remove("on")},1800)}
+
+function renderList(){
+  if(!TEMPLATES.length){$("list").innerHTML='<p class="sub">No templates yet. Create one to get started.</p>';return}
+  $("list").innerHTML=TEMPLATES.map(function(t){
+    return '<button class="tpl" data-id="'+t.id+'"><b>'+t.name+'</b><span>'+esc(t.subject)+'</span><em>'+keys(t).length+' fields</em></button>'}).join("");
+}
+function preview(){$("psubj").innerHTML=fillHtml(cur.subject);$("pbody").innerHTML=fillHtml(cur.body)}
+
+function open(id,keep){
+  cur=TEMPLATES.filter(function(t){return t.id===id})[0];
+  $("tname").textContent=cur.name;
+  if(!keep){$("to").value=cur.to||"";$("cc").value=cur.cc||"";$("recip").open=!$("to").value.trim()}
+  updateRecip();
+  $("fields").innerHTML=keys(cur).map(function(k){
+    var lb='<label for="f_'+k+'">'+label(k)+'</label>';
+    if(k==="guest_list"){return lb+'<textarea id="f_'+k+'" data-k="'+k+'" rows="4" placeholder="Paste names, one per line">'+esc(vals[k]||"")+'</textarea>'}
+    if(k==="stay_period"){var d=dates[k];
+      if(!d||d.auto){var t0=todayStr();d=dates[k]={s:t0,e:addDay(t0),auto:true};vals[k]=fmtRange(d.s,d.e)}
+      return lb+'<div class="dates"><div><small>Check-in</small><input type="date" id="f_'+k+'" data-dk="'+k+'" data-part="s" value="'+(d.s||"")+'"></div><div><small>Check-out</small><input type="date" id="f_'+k+'_end" data-dk="'+k+'" data-part="e" value="'+(d.e||"")+'"'+(d.s?' min="'+d.s+'"':'')+'></div></div>'}
+    if(OPTIONS[k]){return lb+'<select id="f_'+k+'" data-k="'+k+'"><option value="">Select…</option>'+OPTIONS[k].map(function(o){return '<option'+(vals[k]===o?' selected':'')+'>'+esc(o)+'</option>'}).join("")+'</select>'}
+    return lb+'<input id="f_'+k+'" data-k="'+k+'" value="'+esc(vals[k]||"")+'" autocomplete="off">'}).join("");
+  preview();
+  show("fill");
+}
+
+function addrs(s){return s.split(/[,;\s]+/).filter(Boolean)}
+function ea(s){return encodeURIComponent(addrs(s).join(",")).replace(/%2C/g,",")}
+function mailtoUrl(){var cc=ea($("cc").value);return "mailto:"+ea($("to").value)+"?subject="+encodeURIComponent(fillText(cur.subject))+(cc?"&cc="+cc:"")+"&body="+encodeURIComponent(fillText(cur.body))}
+function gmailUrl(){
+  var su=encodeURIComponent(fillText(cur.subject)),bo=encodeURIComponent(fillText(cur.body)),to=ea($("to").value),cc=ea($("cc").value);
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  if(ios)return "googlegmail:///co?to="+to+(cc?"&cc="+cc:"")+"&subject="+su+"&body="+bo;
+  return "https://mail.google.com/mail/?view=cm&fs=1&to="+to+(cc?"&cc="+cc:"")+"&su="+su+"&body="+bo;
+}
+
+$("list").addEventListener("click",function(e){var b=e.target.closest(".tpl");if(b)open(b.dataset.id)});
+function onField(e){
+  var t=e.target,dk=t.dataset.dk;
+  if(dk){
+    var d=dates[dk]=dates[dk]||{};
+    d.auto=false;d[t.dataset.part]=t.value;
+    var endEl=$("f_"+dk+"_end");
+    if(t.dataset.part==="s"){
+      endEl.min=d.s||"";
+      if(d.s&&(!d.e||d.e<d.s)){d.e=addDay(d.s);endEl.value=d.e}
+    }else if(d.s&&d.e&&d.e<d.s){d.e=addDay(d.s);endEl.value=d.e}
+    vals[dk]=fmtRange(d.s,d.e);preview();return;
+  }
+  var k=t.dataset.k;
+  if(k){vals[k]=k==="guest_list"?t.value.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean).join("\n"):t.value;preview()}
+}
+$("fields").addEventListener("input",onField);$("fields").addEventListener("change",onField);
+$("back").addEventListener("click",function(){$("fill").hidden=true;$("home").hidden=false});
+$("send").addEventListener("click",function(){
+  var u=gmailUrl();
+  try{if(u.indexOf("googlegmail")===0){window.location.href=u;setTimeout(function(){if(!document.hidden){window.location.href=mailtoUrl()}},1500)}else{window.open(u,"_blank","noopener")}}
+  catch(e){toast("Couldn’t open Gmail")}
+});
+$("copy").addEventListener("click",function(){
+  var txt="Subject: "+fillText(cur.subject)+"\n\n"+fillText(cur.body);
+  try{navigator.clipboard.writeText(txt).then(function(){toast("Copied")},function(){toast("Couldn’t copy")})}
+  catch(e){toast("Couldn’t copy")}
+});
+function show(id){["home","fill","editor","opts"].forEach(function(s){$(s).hidden=s!==id});window.scrollTo(0,0)}
+var COMMON=["guest_name","guest_list","stay_period","unit","check_in","check_out","host_name","address","wifi_name","wifi_password"];
+function renderChips(){var all=COMMON.slice();Object.keys(OPTIONS).forEach(function(k){if(all.indexOf(k)<0)all.push(k)});
+  $("chips").innerHTML=all.map(function(k){return '<button type="button" class="chip" data-k="'+k+'">{'+k+'}</button>'}).join("")}
+renderChips();
+function openEditor(t){
+  editing=t;armed=false;
+  $("etitle").textContent=t?"Edit template":"New template";
+  $("ename").value=t?t.name:"";$("eto").value=t?(t.to||""):"";$("ecc").value=t?(t.cc||""):"";$("esubj").value=t?t.subject:"";$("ebody").value=t?t.body:"";
+  $("edel").hidden=!t;$("edel").textContent="Delete";$("eerr").textContent="";
+  lastEl=$("ebody");renderChips();show("editor");
+}
+["esubj","ebody"].forEach(function(id){$(id).addEventListener("focus",function(){lastEl=this})});
+$("new").addEventListener("click",function(){openEditor(null)});
+$("edit").addEventListener("click",function(){openEditor(cur)});
+$("ecancel").addEventListener("click",function(){if(editing){open(editing.id,true)}else{show("home")}});
+$("chips").addEventListener("click",function(e){
+  var c=e.target.closest(".chip");if(!c)return;
+  var el=lastEl||$("ebody"),tok="{"+c.dataset.k+"}";
+  var s=el.selectionStart==null?el.value.length:el.selectionStart,en=el.selectionEnd==null?s:el.selectionEnd;
+  el.value=el.value.slice(0,s)+tok+el.value.slice(en);el.focus();
+  var p=s+tok.length;el.setSelectionRange(p,p);
+});
+$("esave").addEventListener("click",function(){
+  var n=$("ename").value.trim(),s=$("esubj").value.trim(),b=$("ebody").value.trim();
+  var to=addrs($("eto").value).join(", "),cc=addrs($("ecc").value).join(", ");
+  if(!n){$("eerr").textContent="Add a name so you can find this template.";return}
+  if(!b){$("eerr").textContent="Write the message before saving.";return}
+  if(editing){editing.name=n;editing.subject=s;editing.body=b;editing.to=to;editing.cc=cc}
+  else{TEMPLATES.push({id:"t"+Date.now(),name:n,subject:s,body:b,to:to,cc:cc})}
+  persist();renderList();toast("Saved");
+  if(editing){open(editing.id)}else{show("home")}
+});
+$("edel").addEventListener("click",function(){
+  if(!armed){armed=true;this.textContent="Tap again to delete";return}
+  armed=false;
+  TEMPLATES=TEMPLATES.filter(function(t){return t!==editing});
+  persist();renderList();toast("Deleted");show("home");
+});
+var draftOpts={};
+function renderOpts(){
+  var ks=Object.keys(draftOpts);
+  $("olist").innerHTML=ks.length?ks.map(function(k){
+    return '<label for="o_'+k+'">'+label(k)+' <span class="muted">{'+k+'}</span></label>'+
+      '<textarea id="o_'+k+'" data-k="'+k+'" rows="3">'+esc(draftOpts[k].join("\n"))+'</textarea>'+
+      '<button type="button" class="back" data-rm="'+k+'">Remove dropdown</button>'}).join(""):'<p class="note">No dropdown fields yet.</p>';
+}
+$("optsbtn").addEventListener("click",function(){
+  draftOpts=JSON.parse(JSON.stringify(OPTIONS));renderOpts();$("oerr").textContent="";$("onew").value="";show("opts");
+});
+$("olist").addEventListener("input",function(e){var k=e.target.dataset.k;
+  if(k)draftOpts[k]=e.target.value.split("\n").map(function(x){return x.trim()}).filter(Boolean)});
+$("olist").addEventListener("click",function(e){var k=e.target.dataset.rm;if(k){delete draftOpts[k];renderOpts()}});
+$("oadd").addEventListener("click",function(){
+  var k=$("onew").value.trim().toLowerCase().replace(/\s+/g,"_").replace(/[^a-z0-9_]/g,"");
+  if(!k){$("oerr").textContent="Enter a field name using letters or numbers.";return}
+  if(draftOpts[k]){$("oerr").textContent="That dropdown already exists.";return}
+  draftOpts[k]=[];$("oerr").textContent="";$("onew").value="";renderOpts();
+  var t=$("o_"+k);if(t)t.focus();
+});
+$("ocancel").addEventListener("click",function(){show("home")});
+$("osave").addEventListener("click",function(){
+  var bad=Object.keys(draftOpts).filter(function(k){return !draftOpts[k].length})[0];
+  if(bad){$("oerr").textContent="Add at least one choice for "+label(bad)+", or remove it.";return}
+  OPTIONS=draftOpts;
+  try{localStorage.setItem("tm_options",JSON.stringify(OPTIONS))}catch(e){}
+  Object.keys(vals).forEach(function(k){if(OPTIONS[k]&&OPTIONS[k].indexOf(vals[k])<0)delete vals[k]});
+  toast("Saved");show("home");
+});
+function updateRecip(){
+  var t=$("to").value.trim(),c=$("cc").value.trim(),p=[];
+  if(t)p.push("To: "+t);if(c)p.push("Cc: "+c);
+  $("rsum").textContent=p.length?p.join("  \u00b7  "):"To and Cc: none set";
+}
+$("to").addEventListener("input",updateRecip);$("cc").addEventListener("input",updateRecip);
+renderList();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
